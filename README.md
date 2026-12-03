@@ -23,9 +23,9 @@ Executable name: `pythonami`
 - Conditional expressions: `then if condition else else` (right-associative else-chains)
 
 ### Control flow
-- `if` / `elif` / `else` (statements). Value-level `then if cond else else` is an expression (D-0040).
+- `if` / `elif` / `else` (statements). Value-level `then if cond else else` is an expression.
 - `while` … `else`, `for … in` range/list/tuple/dict/set/string … `else`
-- `for a, b in pairs:` unpacks each item (fixed name targets; D-0038)
+- `for a, b in pairs:` unpacks each item (fixed name targets)
 - Multiple assignment: `a, b = (1, 2)`, `a, b = [1, 2]`, `a, b = 1, 2`
 - `break` / `continue` (including `break` inside `for`)
 - `try` / `except` / `except Type as e` / `finally` / `raise`
@@ -34,7 +34,7 @@ Executable name: `pythonami`
 ### Data
 - Lists: literals, index get/set, concat, slice, `list_append` / `list_pop` and `.append` / `.pop`
 - Tuples: parenthesized `(a, b)`, `(a,)`, `()`; assignment also allows
-  unparenthesized `a, b = 1, 2` and `x = 1, 2` (D-0038)
+  unparenthesized `a, b = 1, 2` and `x = 1, 2`
 - Dicts: `{k: v}`, subscript get/set, `.get` / `.keys` / `.values` / `.items` / `.pop`
 - Sets: `{a, b}`, `set()`, `.add` / `.remove` / `.discard`
 - Comprehensions (0.6): `[expr for x in iterable if cond]`, nested `for`,
@@ -42,7 +42,7 @@ Executable name: `pythonami`
 - Strings: UTF-8 literals/escapes, concat, code-point index/slice/iteration,
   unpacking, `len`, Unicode-scalar `ord`/`chr`; host and Amiga-unicode add
   Unicode 16 case/classifiers/NFKC identifiers; default Amiga slim stays
-  ASCII for those table-backed paths (D-0054)
+  ASCII for those table-backed paths
 - Limited attributes (`obj.name` → bound method or module export)
 - `range(stop)`, `range(start, stop)`, `range(start, stop, step)`
 
@@ -61,7 +61,7 @@ Executable name: `pythonami`
   they are a call's only argument (`sum(x for x in range(5))`)
 - `list` / `tuple` / `set` / `sorted` / `sum` / `all` / `any` consume generators
 - Free variables of an enclosing function are snapshotted when the generator is
-  created (D-0046); no `send` / `throw` / `close()` / `yield from`
+  created; no `send` / `throw` / `close()` / `yield from`
 
 ### Classes (0.8)
 
@@ -148,9 +148,7 @@ make clean
 ./build/host/pythonami -c 'print(1 + 2 * 3)'
 ```
 
-For the complete command list, small examples, and common workflows, see
-[`docs/user-guide.md`](docs/user-guide.md). Contributors should start with
-[`docs/developer-guide.md`](docs/developer-guide.md).
+For the complete command list, small examples, and common workflows, see [`docs/user-guide.md`](docs/user-guide.md).
 
 Amiga toolchain defaults (override if needed):
 
@@ -192,7 +190,7 @@ config/        Host / Amiga config headers
 examples/      Sample scripts (hello, fibonacci, test_features, …)
 tests/unit/    Host C unit tests
 tests/language/  Python68K scripts + expected stdout fixtures
-docs/          Architecture, builds, testing, decisions
+docs/          User documentation
 Makefile       Easy entry: host / amiga / test
 Makefile.host  GCC host build and tests
 Makefile.amiga vbcc Amiga build
@@ -204,27 +202,22 @@ Makefile.amiga vbcc Amiga build
 
 | Document | Contents |
 |----------|----------|
-| `docs/language-reference.md` | What is executable |
+| `docs/language-reference.md` | Language specification and built-in functions |
+| `docs/user-guide.md` | Command-line interface and build instructions |
 | `docs/host-build.md` | Host GCC build |
 | `docs/amiga-build.md` | vbcc / AmigaOS build and Workbench notes |
 | `docs/amiga-extensions.md` | LoadSeg `*.py68k` plugins (`load_library`) |
-| `docs/testing.md` | Test coverage narrative |
+| `docs/amiga-gui-installer.md` | Amiga installer framework |
+| `docs/amiga-os-gfx.md` | Amiga graphics plugin (OpenScreen, sprites, BOBs) |
 | `docs/debug-statistics.md` | `--debug` report fields and interpretation |
-| `docs/decisions.md` | Design decisions (D-0001…) |
-| `docs/architecture.md` | Pipeline and module overview |
-| `docs/user-guide.md` | CLI, build, test, and script-running commands |
-| `docs/developer-guide.md` | Source layout, implementation pipeline, and contributor workflow |
+| `docs/architecture.md` | High-level architecture and execution model |
 | `CHANGELOG.md` | Release history |
 
 ## Current verification status
 
-The host build and test suite are the primary executable checks. They cover the
-documented Language Levels 0.1-0.8, CLI smoke checks, imports, process APIs,
-debug statistics, standard-stream separation, and `--check` mode. Amiga
-debug/release builds are compile/link-verified when vbcc and the NDK are
-available; execution on an emulator or real 68000 hardware remains a separate
-owner verification step. See [`docs/testing.md`](docs/testing.md) for the
-evidence and boundaries of each check.
+The host build and test suite are the primary executable checks. They cover the documented Language Levels 0.1–0.8, CLI operations, imports, debug statistics, and verification mode (`--check`).
+
+Amiga debug and release builds are compile-verified when vbcc and the NDK are available. Execution on an emulator or real 68000 hardware is performed as part of the target platform verification step and is separate from this repository's host-based testing.
 
 ---
 

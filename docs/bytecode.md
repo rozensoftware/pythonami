@@ -16,14 +16,14 @@ Additional Level 0.3–0.5 opcodes (stable numbers; existing 0.1/0.2 opcodes unc
 
 Identity and membership comparison opcodes (new numbers; existing opcodes unchanged):
 
-- `OP_IS` (0x16), `OP_IS_NOT` (0x17) — identity; tagged immediates compare type+payload, heap objects compare pointers (D-0037)
-- `OP_CONTAINS` (0x1E), `OP_NOT_CONTAINS` (0x1F) — membership (D-0036)
+- `OP_IS` (0x16), `OP_IS_NOT` (0x17) — identity; tagged immediates compare type+payload, heap objects compare pointers
+- `OP_CONTAINS` (0x1E), `OP_NOT_CONTAINS` (0x1F) — membership
 
-Conditional expressions reuse existing jumps: evaluate the condition, `OP_JUMP_IF_FALSE` to the else branch, emit the then-expr, `OP_JUMP` to the join point, then the else-expr. Both branches leave one value (D-0040).
+Conditional expressions reuse existing jumps: evaluate the condition, `OP_JUMP_IF_FALSE` to the else branch, emit the then-expr, `OP_JUMP` to the join point, then the else-expr. Both branches leave one value.
 
 Unpacking (new number; existing opcodes unchanged):
 
-- `OP_UNPACK` (0x0F) — `u16` count; pop one list/tuple/string, push `count` items right-to-left (first item TOS). Stack effect is `count - 1` (D-0038).
+- `OP_UNPACK` (0x0F) — `u16` count; pop one list/tuple/string, push `count` items right-to-left (first item TOS). Stack effect is `count - 1`.
 
 Language Level 0.6 comprehension opcodes (new numbers; existing opcodes unchanged):
 
@@ -49,7 +49,7 @@ builds a generator instead of pushing a call frame when the callee's code is
 marked. Generator expressions compile to a synthetic nested code object with
 `is_generator = 1` whose comprehension body ends in `OP_YIELD_VALUE` instead of
 `OP_LIST_APPEND`; the creation site emits `OP_MAKE_FUNCTION`, pushes the
-snapshotted free names as arguments, and calls it (D-0045, D-0046).
+snapshotted free names as arguments, and calls it.
 
 Resuming a generator records why on the activation frame. `PY68_RESUME_FOR`
 returns to `OP_RANGE_NEXT`, `PY68_RESUME_NEXT` / `PY68_RESUME_NEXT_DEFAULT`
@@ -57,8 +57,7 @@ return to the instruction after an inline `next()` call, and
 `PY68_RESUME_COLLECT` drains the generator for a builtin flagged
 `consumes_iterable`: each yield appends to the list below the activation and
 keeps running, and completion swaps that list in for the generator argument and
-re-executes the same `OP_CALL`, so no native callback re-enters the VM
-(D-0047).
+re-executes the same `OP_CALL`, so no native callback re-enters the VM.
 
 Local variables use `OP_LOAD_LOCAL`/`OP_STORE_LOCAL` with a `u8` slot operand, verified against `code->local_count`. Reading a local before it has been assigned yields a runtime error rather than a stale/garbage value, because unassigned slots are initialized to the `PY68_VALUE_UNBOUND` sentinel by the frame setup code.
 

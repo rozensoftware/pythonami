@@ -1,20 +1,8 @@
 # Grammar
 
-The parser sources define the grammar. Language Level 0.6 adds the comprehension forms below,
-Language Level 0.7 adds `yield_statement` and `generator_expression`, and
-Language Level 0.8 adds `class_statement`. Comprehension and generator-expression
-targets remain a single `NAME`. Assignment and `for` statements accept a fixed
-name list (D-0038). `star_expr`, async, nested unpack, multiple inheritance,
-and `yield` as an expression (including `yield from`) are not part of this grammar.
+The parser sources define the grammar. Language Level 0.6 adds the comprehension forms below, Language Level 0.7 adds `yield_statement` and `generator_expression`, and Language Level 0.8 adds `class_statement`. Comprehension and generator-expression targets remain a single `NAME`. Assignment and `for` statements accept a fixed name list. `star_expr`, async, nested unpack, multiple inheritance, and `yield` as an expression (including `yield from`) are not part of this grammar.
 
-On full-Unicode builds, source `NAME` tokens accept UTF-8 characters that
-match the checked-in Unicode 16.0.0 CPython `str.isidentifier()` start/continue
-profile (underscore may start a name). Keyword recognition remains exact ASCII
-matching during tokenization. Name resolution uses complete Unicode 16
-NFKC-normalized identifier identity, while the original source bytes remain
-the token span for diagnostics (D-0053). The default Amiga slim build accepts
-only ASCII `NAME` tokens (D-0054). Unicode whitespace is not added by this
-rule; for example, NBSP is rejected as source whitespace.
+On full-Unicode builds, source `NAME` tokens accept UTF-8 characters that match the CPython Unicode 16.0.0 `str.isidentifier()` start/continue profile (underscore may start a name). Keyword recognition remains exact ASCII matching during tokenization. Name resolution uses complete Unicode 16 NFKC-normalized identifier identity, while the original source bytes remain the token span for diagnostics. The default Amiga slim build accepts only ASCII `NAME` tokens. Unicode whitespace is not added by this rule; for example, NBSP is rejected as source whitespace.
 
 Comparison operators include membership:
 
@@ -34,12 +22,7 @@ for_statement    ::= "for" target_list "in" expression ":" suite
                      [ "else" ":" suite ]
 ```
 
-Conditional expressions bind less tightly than `or`. Else-chains are
-right-associative (`a if c1 else b if c2 else c`). `lambda` is not part of
-this grammar, so `expression` is the top of the Pratt/`or` ladder (D-0040).
-
-Unparenthesized tuples remain invalid in other expression positions
-(`return a, b` is still a syntax error; D-0015).
+Conditional expressions bind less tightly than `or`. Else-chains are right-associative (`a if c1 else b if c2 else c`). `lambda` is not part of this grammar, so `expression` is the top of the expression hierarchy. Unparenthesized tuples remain invalid in other expression positions (`return a, b` is still a syntax error).
 
 ```ebnf
 list_display     ::= "[" [starred_list | comprehension] "]"
@@ -54,9 +37,7 @@ comp_iter        ::= comp_for | comp_if
 comp_if          ::= "if" or_test [comp_iter]
 ```
 
-`{x for x in it}` is a set comprehension; `{k: v for k in it}` is a dict
-comprehension; `{}` remains an empty dict. Comprehension names bind in the
-enclosing scope (D-0026). String iterables yield one-character strings.
+`{x for x in it}` is a set comprehension; `{k: v for k in it}` is a dict comprehension; `{}` remains an empty dict. Comprehension names bind in the enclosing scope. String iterables yield one-character strings.
 
 ```ebnf
 yield_statement  ::= "yield" expression
@@ -64,16 +45,11 @@ generator_expression ::= "(" expression comp_for ")"
 call             ::= primary "(" [argument_list | expression comp_for] ")"
 ```
 
-`yield` is a statement only; it is a syntax error outside a `def` and in any
-expression position (D-0045). A generator expression needs its parentheses
-except as a call's only argument, where `f(x for x in it)` uses the call
-parentheses. Generator-expression names do not bind in the enclosing scope,
-unlike comprehension names (D-0046).
+`yield` is a statement only; it is a syntax error outside a `def` and in any expression position. A generator expression needs its parentheses except as a call's only argument, where `f(x for x in it)` uses the call parentheses. Generator-expression names do not bind in the enclosing scope, unlike comprehension names.
+
 ```ebnf
 class_statement  ::= "class" NAME ["(" expression ")"] ":" suite
 class_suite      ::= (pass_statement | simple_assign | function_def)+
 ```
 
-Class statements are module-level only. A single optional base expression is
-allowed (default `object`). The suite is restricted to `pass`, simple name
-assignment, and `def` (D-0049). Multiple bases are a syntax error.
+Class statements are module-level only. A single optional base expression is allowed (default `object`). The suite is restricted to `pass`, simple name assignment, and `def`. Multiple bases are a syntax error.

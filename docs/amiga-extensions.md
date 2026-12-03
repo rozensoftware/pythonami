@@ -3,7 +3,7 @@
 Python68K on Amiga can load relocatable Hunk plugins (convention: `*.py68k`) with
 `LoadSeg` and expose their exports as callables on a module-like object.
 
-Host builds do **not** provide `load_library`. This is Amiga-only (D-0027).
+Host builds do **not** provide `load_library`. This is Amiga-only.
 
 ## Python usage
 
@@ -58,7 +58,7 @@ Callback contract (same as builtins):
 - Scalar helpers: `py68_ext_value_none`, `py68_ext_value_bool`, `py68_ext_value_int`.
 
 Compile against the public headers only. Do **not** link `pythonami`,
-`startup.o`, `vc.lib`, or NDK `amiga.lib` into the plugin (D-0004 / D-0027).
+`startup.o`, `vc.lib`, or NDK `amiga.lib` into the plugin.
 
 ## Building the sample (`demo_add`)
 
@@ -142,7 +142,7 @@ see `_my_fn` as `my_fn` from C tables.
 - Header magic/ABI correct; first hunk payload is the header
 - No `startup.o` / `vc.lib` / `amiga.lib` in the plugin link
 - Keep the `load_library` module alive while calling exports
-- For owned `str`/`list` results, use `py68_ext_services(runtime)` (D-0048)
+- For owned `str`/`list` results, use `py68_ext_services(runtime)`
 - Test on emulator or hardware (`tests/integration/amiga/`)
 
 ## gui_intuition dialog plugin

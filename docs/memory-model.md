@@ -6,4 +6,4 @@ There is **no tracing garbage collector**. Heap objects (strings, lists, tuples,
 
 **Scope exit:** popping a call frame releases every local slot (`py68_frame_pop`). A large local list is therefore freed on function return if nothing else retains it (return value, global, or another live container). Rebinding a name (`x = None`) also releases the previous value. There is no `del` statement; mid-function early release uses rebinding. Container cycles are **rejected** on insert (`ValueError`) rather than collected.
 
-See also `docs/ownership.md` and brief §22 / D-0016.
+See also `docs/ownership.md`.

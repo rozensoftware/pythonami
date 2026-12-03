@@ -1,11 +1,29 @@
 # Architecture
 
-Python68K compiles Language Level 0.1–0.8 source through source loading, tokenization, parsing, symbol analysis, bytecode compilation, verification, and a stack VM. The current implementation owns copied source buffers, source spans, indentation-aware tokens, an arena-owned AST, Pratt expressions, recursive-descent statements, suites, parser context checks, deterministic function symbol metadata, stable opcode metadata, bytecode buffers, scalar/string/float constants, names, module and function-body expression/control-flow emission, verifier CFG/stack checks, a verified stack VM, tracked reference-counted strings/lists/tuples/dicts/sets/modules/types/instances with transactional mutation and cycle rejection, limited attribute/bound-method dispatch (static tables for builtins; dict/class lookup for user types), catchable exception type objects with a per-frame try stack, an import loader and cache, function/native object foundations, explicit owned-local frame storage, global and builtin lookup/store, verified native `OP_CALL` dispatch, non-recursive and recursive user-function frame switching with explicit returns bounded by the runtime recursion limit, and platform-backed `print` output.
+Python68K compiles Language Level 0.1–0.8 source through the following pipeline:
 
-`py68_symbol_analyze` runs ahead of code generation for every function body (and the module body), classifying each name as a parameter, local, or module-global/builtin reference, assigning deterministic local slots, and rejecting nested `def` statements and duplicate parameters. The compiler consumes this classification to emit `OP_LOAD_LOCAL`/`OP_STORE_LOCAL` for locals and `OP_LOAD_GLOBAL`/`OP_STORE_GLOBAL` for module-level and builtin names. Local slots that have not yet been assigned hold the `PY68_VALUE_UNBOUND` sentinel; `OP_LOAD_LOCAL` raises a `NameError`-style runtime error if a slot is read while unbound, matching Python's "referenced before assignment" semantics.
+```text
+source → tokenizer → parser (AST) → symbol analysis → compiler → verifier → stack VM
+```
 
-Function definitions compile to nested `Py68Code` objects stored in the parent code object's `nested` array and referenced from the constant pool via `PY68_CONSTANT_CODE`. `OP_MAKE_FUNCTION` builds a `Py68Function` value bound to the enclosing runtime from a nested code constant at module/function execution time.
+## Execution model
 
-A body containing `yield` marks its code object `is_generator`, so `OP_CALL` builds a `Py68Generator` (`src/generator.c`) instead of pushing a call frame. The generator owns its locals, its saved operand values, its try stack, and its resume instruction pointer; resuming pushes an activation frame that borrows those locals and runs the operands on a slice of the shared value stack, so suspension needs no allocation and resumption needs no C recursion. Generator expressions compile to a synthetic nested generator code object whose comprehension body yields the element, with the outermost iterator and any snapshotted enclosing locals passed as hidden parameters. Builtins flagged `consumes_iterable` never re-enter the VM: `OP_CALL` drains a generator argument into a list through a `PY68_RESUME_COLLECT` activation and then re-executes the call (D-0045, D-0046, D-0047).
+Python68K is a **stack-based virtual machine** that executes bytecode compiled from Python-compatible source code. The runtime features:
 
-Global and builtin name resolution is content-based rather than positional: `Py68GlobalEntry` and the builtin table both store `(name bytes, length)` and are looked up by comparing name content, not by a code-object-local constant-pool index. This avoids collisions where two independently compiled code objects (e.g. a function body and its enclosing module) assign the same numeric name index to different identifiers.
+- **Bytecode compilation**: Source is tokenized, parsed into an abstract syntax tree (AST), and compiled to stable bytecode with explicit operands.
+- **Verification**: Bytecode is validated before execution to ensure correctness (stack depth, branch targets, opcode legality).
+- **Stack VM**: Execution on an explicit value stack with frame management for function calls and exception handling.
+- **Type system**: Scalars (int, float, bool, None), strings (UTF-8), and containers (list, tuple, dict, set) with reference-counted object management.
+- **Functions and generators**: User functions with local/global scope; generators with lazy evaluation via `yield`.
+- **Exception handling**: Try/except/finally blocks with catchable exception objects and traceback support.
+- **Modules and imports**: Import system with module caching and `sys.path` lookup.
+
+## Platform support
+
+- **Host**: Portable ANSI C89, compiled with GCC for Linux/x86 (or other hosts).
+- **Amiga**: Portable ANSI C89, cross-compiled with vbcc for AmigaOS 2.x+ on Motorola 68000 (no 68020 or FPU required).
+- **I/O and system calls**: Abstracted through a platform layer supporting file operations, environment variables (host) / Amiga assigns, and process execution (host only).
+
+## Implementation strategy
+
+Python68K prioritizes correctness, predictability, and minimal dependencies over performance or feature completeness. All dynamic objects are explicitly reference-counted. Memory is tracked by an allocator that reports statistics on request. The runtime is designed to be portable, testable, and auditable on both small classic systems (68000 Amiga) and modern hosts.
