@@ -14,11 +14,11 @@ Symbol analysis classifies names using local, module-global, builtin, and undefi
   identifiers accept the CPython Unicode 16 `str.isidentifier()` profile in
   valid UTF-8. Names are compared after complete Unicode 16 NFKC
   normalization; keyword recognition remains exact ASCII matching before
-  normalization, and original source byte spans are retained (D-0053).
+  normalization, and original source byte spans are retained.
   String `strip`/`lstrip`/`rstrip`, default `split`/`rsplit`, and
   `splitlines` use Unicode code points and match CPython's whitespace/line
   boundaries. The default Amiga slim build keeps UTF-8 scalars but restricts
-  identifiers and table-backed methods to ASCII (D-0054). Unicode whitespace
+  identifiers and table-backed methods to ASCII. Unicode whitespace
   is still rejected in source code (including NBSP). Malformed UTF-8 is
   rejected by these operations. Unicode `translate`/`maketrans`, exact
   `repr`/`ascii` escaping, and full formatting remain incomplete; see the
@@ -35,10 +35,10 @@ Arithmetic `+ - * / // %`, unary `+ - not`, comparisons `== != < <= > >=` (bool 
 
 ## Control flow
 
-- `if` / `elif` / `else` (statements). Value-level `then if cond else else` is an expression (D-0040).
-- `while` … `else`, `for … in iterable` … `else` (`range`, list, tuple, dict keys, set, string → one-char strings). `for a, b in pairs:` unpacks each item (D-0038).
+- `if` / `elif` / `else` (statements). Value-level `then if cond else else` is an expression.
+- `while` … `else`, `for … in iterable` … `else` (`range`, list, tuple, dict keys, set, string → one-char strings). `for a, b in pairs:` unpacks each item.
 - Assignment: `NAME = expr`, index/attribute stores, augmented assignment on names/index/attributes (`name += expr`, `L[i] += expr`), and fixed-count unpacking `a, b = seq` (list, tuple, or string). Assignment RHS may be an unparenthesized expression list (`a, b = 1, 2`). Starred and nested unpacking are not supported.
-- List, set, and dict comprehensions: `[elt for x in iterable if cond]`, nested `for`, `{elt for ...}`, `{k: v for ...}`. Loop targets bind in the enclosing function or module, matching `for` (D-0026).
+- List, set, and dict comprehensions: `[elt for x in iterable if cond]`, nested `for`, `{elt for ...}`, `{k: v for ...}`. Loop targets bind in the enclosing function or module, matching `for`.
 - Generator expressions: `(elt for x in iterable if cond)` (0.7). See "Generators".
 - Comparisons: `== != < <= > >=`, membership `in` / `not in` (str substring; item in list/tuple; key in dict; member in set), identity `is` / `is not`
 - `break` / `continue` / `return` / `pass`
@@ -46,7 +46,7 @@ Arithmetic `+ - * / // %`, unary `+ - not`, comparisons `== != < <= > >=` (bool 
 - `raise` and `raise TypeError("msg")`
 - `with EXPR as NAME` (file handles from `fopen` implement `__enter__` / `__exit__`)
 
-Catchable runtime kinds: `TypeError`, `ValueError`, `IndexError`, `KeyError`, `ZeroDivisionError`, `OverflowError`, `NameError`, `OSError` (alias `IOError`), `RecursionError`, `ImportError`, `StopIteration`, and user exception instances. Builtin exceptions are real type objects under `BaseException` → `Exception`. Matching uses single-inheritance subtype checks (`except Exception` catches `ValueError`). Internal kind tags remain for C raise paths (D-0049). `OSError` and `IOError` share one type object (D-0044).
+Catchable runtime kinds: `TypeError`, `ValueError`, `IndexError`, `KeyError`, `ZeroDivisionError`, `OverflowError`, `NameError`, `OSError` (alias `IOError`), `RecursionError`, `ImportError`, `StopIteration`, and user exception instances. Builtin exceptions are real type objects under `BaseException` → `Exception`. Matching uses single-inheritance subtype checks (`except Exception` catches `ValueError`). `OSError` and `IOError` share one type object.
 
 ## Classes (0.8)
 
@@ -76,7 +76,7 @@ Limited attribute access on builtin containers remains a static per-type method 
 A `def` whose body contains `yield` is a generator factory. Calling it builds a
 generator and runs no body code; the body advances only while the generator is
 resumed, and each `yield expr` suspends it, saving the locals, operand stack,
-try blocks, and resume point in the generator object (D-0045).
+try blocks, and resume point in the generator object.
 
 ```python
 def counter(limit):
@@ -100,9 +100,9 @@ for value in counter(3):
 - `yield` is a statement, so `x = yield v` is a syntax error, as is `yield`
   outside a `def`. `send`, `throw`, `close()`, and `yield from` do not exist.
 - When an unfinished generator loses its last reference, its locals and saved
-  operands are freed immediately, but its `finally` blocks do not run (D-0045).
+  operands are freed immediately, but its `finally` blocks do not run.
 - `list`, `tuple`, `set`, `sorted`, `sum`, `all`, and `any` consume a generator
-  argument (D-0047). `min`, `max`, `len`, and `in` / `not in` do not and raise
+  argument. `min`, `max`, `len`, and `in` / `not in` do not and raise
   `TypeError`; generators also have no `str`/`print` form.
 
 Generator expressions `(elt for x in iterable if cond)` accept the same `for` /
@@ -113,7 +113,7 @@ Unlike comprehension targets, generator-expression targets do not bind in the
 enclosing scope. The outermost iterable is evaluated when the generator is
 created, and free variables of an enclosing function are snapshotted by value at
 that moment, so rebinding such a local afterwards is not observed; module
-globals stay late-bound (D-0046). CPython re-reads the enclosing variable when
+globals stay late-bound. CPython re-reads the enclosing variable when
 each element is produced, so that case differs deliberately.
 
 ## Builtins
@@ -126,11 +126,11 @@ their value as UTF-8. `format` supports a minimal int subset (`''`, `d`, width,
 zero-pad such as `04d`). `maketrans` builds a translation `dict` for
 `str.translate`. `ascii` still escapes high bytes as `\xHH` pending Unicode
 representation work. `sum(iterable[, start])` adds list/tuple numbers with
-optional numeric `start` (default `0`); float promotes like `+` (D-0041).
+optional numeric `start` (default `0`); float promotes like `+`.
 `iter(x)` / `next(it[, default])` use the same `Py68Range` cursor as `for`, and
-accept generators (D-0042, D-0045); exhaustion raises catchable
+accept generators; exhaustion raises catchable
 `StopIteration`. Restricted f-strings `f"...{expr}..."` support
-`!s`/`!r`/`!a` and literal `:spec` matching `format()` (D-0043).
+`!s`/`!r`/`!a` and literal `:spec` matching `format()`.
 
 Time builtins are `time()` (epoch seconds as binary32 `float`), `sleep(seconds)`,
 `ctime([seconds])`, `localtime([seconds])`, `strftime(format, [localtime])`,

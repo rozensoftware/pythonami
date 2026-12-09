@@ -204,7 +204,7 @@ decisions.
 | Area | Standard Python | Python68K |
 | --- | --- | --- |
 | Numeric types | Arbitrary-precision `int`, `float` (double), `complex` | Checked 32-bit `int` (raises `OverflowError`), binary32 `float` (no NaN/Inf), no `complex` |
-| Strings | Unicode `str`, separate `bytes`/`bytearray` | UTF-8 `str`; core code-point operations; full-Unicode builds add Unicode 16 case/classifiers/NFKC identifiers (D-0053); Amiga slim is ASCII for those table-backed paths (D-0054); no `bytes`/`bytearray`/encoding |
+| Strings | Unicode `str`, separate `bytes`/`bytearray` | UTF-8 `str`; core code-point operations; full-Unicode builds add Unicode 16 case/classifiers/NFKC identifiers; Amiga slim is ASCII for those table-backed paths; no `bytes`/`bytearray`/encoding |
 | Classes | `class`, instances, single inheritance, `__init__`, bound methods | Language Level 0.8; no MI/`super()`/descriptors |
 | Functions | Closures, nested `def`, `*args`/`**kwargs`, default/keyword args | `def` without nesting or closures; methods are positional-only |
 | Iteration | Generators with `send`/`throw`/`close`/`yield from`, `enumerate`, `reversed` | `yield` generators and generator expressions (free variables snapshotted at creation), comprehensions, `iter`/`next`; no `send`/`throw`/`close`/`yield from` |
@@ -227,8 +227,8 @@ no scheduled release; treat scripts depending on them as unsupported until
   formatting, isolated surrogate code points, and `bytes`/`bytearray`/encoding.
   Full-Unicode builds already use the CPython Unicode 16 `str.isidentifier()`
   profile with NFKC identity and Unicode trimming/splitting; Amiga slim keeps
-  ASCII for those table-backed paths (D-0054). Unicode whitespace in source
-  (including NBSP) remains rejected (D-0053).
+  ASCII for those table-backed paths. Unicode whitespace in source
+  (including NBSP) remains rejected.
 - Generator `send`/`throw`/`close()`, `yield from`, and `yield` as an expression.
 - Closures and nested `def` outside class methods (generator expressions snapshot enclosing locals
   instead of capturing them).
